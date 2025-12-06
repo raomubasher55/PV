@@ -1,0 +1,202 @@
+{
+  "info": {
+    "name": "HMI Monitoring Platform",
+    "_postman_id": "b9f4c1a0-0000-4000-9000-000000000001",
+    "description": "Multi-tenant HMI backend (Node/Express/Mongo). Users = JWT. HMIs = API key.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tenants",
+      "item": [
+        {
+          "name": "GET /tenants",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/tenants", "host": ["{{baseUrl}}"], "path": ["api", "tenants"] }
+          }
+        },
+        {
+          "name": "POST /tenants",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Tenant A\",\n  \"code\": \"TENANT_A\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/tenants", "host": ["{{baseUrl}}"], "path": ["api", "tenants"] }
+          }
+        },
+        {
+          "name": "GET /tenants/:id",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{baseUrl}}/api/tenants/{{tenantId}}", "host": ["{{baseUrl}}"], "path": ["api", "tenants", "{{tenantId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth & Users",
+      "item": [
+        {
+          "name": "POST /auth/login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@a.com\",\n  \"password\": \"Password123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "POST /users (create)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"user@a.com\",\n  \"password\": \"Pass123!\",\n  \"role\": \"admin\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/users", "host": ["{{baseUrl}}"], "path": ["api", "users"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HMIs",
+      "item": [
+        {
+          "name": "GET /hmis",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}", "type": "text" }],
+            "url": { "raw": "{{baseUrl}}/api/hmis", "host": ["{{baseUrl}}"], "path": ["api", "hmis"] }
+          }
+        },
+        {
+          "name": "POST /hmis (register)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{jwt}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"HMI 1\",\n  \"apiKey\": \"HMI_KEY_1\",\n  \"location\": \"Plant A\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/hmis", "host": ["{{baseUrl}}"], "path": ["api", "hmis"] }
+          }
+        },
+        {
+          "name": "GET /hmis/:id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}", "type": "text" }],
+            "url": { "raw": "{{baseUrl}}/api/hmis/{{hmiId}}", "host": ["{{baseUrl}}"], "path": ["api", "hmis", "{{hmiId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Measurements - Ingestion (Device)",
+      "item": [
+        {
+          "name": "POST /hmi/data",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "x-hmi-api-key", "value": "{{hmiApiKey}}", "type": "text" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"timestamp\": \"2025-12-04T13:20:55Z\",\n  \"inverter\": { \"power\": 1200, \"voltage\": 230 },\n  \"grid\": { \"voltage\": 228, \"frequency\": 50 },\n  \"generator\": { \"power\": 800 }\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/hmi/data", "host": ["{{baseUrl}}"], "path": ["api", "hmi", "data"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Measurements - Queries (Portal)",
+      "item": [
+        {
+          "name": "GET /measurements/inverter",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}", "type": "text" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/measurements/inverter?hmiId={{hmiId}}&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "measurements", "inverter"],
+              "query": [
+                { "key": "hmiId", "value": "{{hmiId}}" },
+                { "key": "limit", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /measurements/grid",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}", "type": "text" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/measurements/grid?hmiId={{hmiId}}&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "measurements", "grid"],
+              "query": [
+                { "key": "hmiId", "value": "{{hmiId}}" },
+                { "key": "limit", "value": "50" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "GET /measurements/generator",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{jwt}}", "type": "text" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/measurements/generator?hmiId={{hmiId}}&limit=50",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "measurements", "generator"],
+              "query": [
+                { "key": "hmiId", "value": "{{hmiId}}" },
+                { "key": "limit", "value": "50" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "jwt", "value": "<paste JWT here>" },
+    { "key": "tenantId", "value": "<tenant-id>" },
+    { "key": "hmiId", "value": "<hmi-id>" },
+    { "key": "hmiApiKey", "value": "<HMI_KEY_1>" }
+  ]
+}
